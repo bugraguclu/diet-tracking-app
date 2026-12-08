@@ -1,0 +1,14 @@
+{
+  "type": "object", "additionalProperties": false, "required": ["facts", "summary"],
+  "properties": {
+    "facts": {"type": "array", "maxItems": 5, "items": {
+      "type": "object", "additionalProperties": false, "required": ["note", "evidence"],
+      "properties": {
+        "note": {"type": "string", "maxLength": 160},
+        "evidence": {"type": "string", "maxLength": 2000},
+        "note_id": {"type": ["integer", "null"], "minimum": 1}
+      }
+    }},
+    "summary": {"type": "string", "maxLength": 400}
+  }
+}

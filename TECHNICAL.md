@@ -2,7 +2,7 @@
 
 **Diet Tracking App technical report** · Buğra Güçlü 
 
-The product itself is described in [README.md](README.md).
+The product itself is described in [README.md](README.md). The agent's source code is open in [agent/](agent) under the MIT License.
 
 [Abstract](#abstract) · [1. Introduction](#1-introduction) · [2. System design](#2-system-design) · [3. Grounding](#3-grounding-nutrition-values) · [4. Guardrails](#4-guardrails) · [5. Evaluation method](#5-evaluation-method) · [6. Results](#6-results) · [7. Deployment](#7-deployment)
 
@@ -270,4 +270,4 @@ Response time is driven mainly by output length, which the current prompt and a 
 
 **Privacy and security.** Visitors to the sample notebook can use the AI on a temporary account that is deleted when they sign out or after a day; all AI traffic shares the site-wide budget above. AI request logs are readable only by the owner and deleted after 90 days, or at once when the user clears the chat. Uploaded photos are re-encoded and stripped of EXIF data.
 
-**Delivery.** About 22,000 lines of Python and 19,000 of React, with 1,295 backend tests and 528 passing Playwright browser tests. Releases are built from a copy of the live source verified by SHA-256 checksums, after a database and media backup; a failed deploy rolls back automatically, database included, and the release script can run the full backend suite against a throwaway PostgreSQL database first. Encrypted backups are taken daily, a restore is rehearsed weekly and a copy is kept off-site. Development used AI coding agents (Claude Code and Codex) on parallel branches, each in its own worktree with its own test server.
+**Delivery.** About 26,000 lines of Python and 24,000 of React, with 1,468 backend tests and 606 passing Playwright browser tests. Releases are built from a copy of the live source verified by SHA-256 checksums, after a database and media backup; a failed deploy rolls back automatically, database included, and the release script runs the full backend suite against a throwaway PostgreSQL database first. The app runs on a self-hosted server with Docker Compose behind Caddy; backups are taken daily and a copy is kept on a second machine. Development used AI coding agents (Claude Code and Codex) on parallel branches, each in its own worktree with its own test server.

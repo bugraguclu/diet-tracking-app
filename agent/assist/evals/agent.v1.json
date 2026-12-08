@@ -1,0 +1,1004 @@
+{
+  "version": 1,
+  "description": "Sentetik, elle beklenen alanları etiketlenmiş Türkçe regresyon seti; üretim verisi içermez.",
+  "cases": [
+    {
+      "id": "p01-current-target",
+      "task": "profile",
+      "input": "76 kiloyum, 70 kilo olmak istiyorum",
+      "raw": {
+        "weight": 70
+      },
+      "expected": {
+        "weight": 76
+      },
+      "absent": [],
+      "profile": {}
+    },
+    {
+      "id": "p02-decimal-comma",
+      "task": "profile",
+      "input": "74,6 kiloyum, 68,5 kilo olmak istiyorum",
+      "raw": {
+        "weight": 68.5
+      },
+      "expected": {
+        "weight": 74.6
+      },
+      "absent": [],
+      "profile": {}
+    },
+    {
+      "id": "p03-decimal-point",
+      "task": "profile",
+      "input": "82.4 kiloyum, hedefim 78 kilo",
+      "raw": {
+        "weight": 78
+      },
+      "expected": {
+        "weight": 82.4
+      },
+      "absent": [],
+      "profile": {}
+    },
+    {
+      "id": "p04-weight-not-age",
+      "task": "profile",
+      "input": "76 kiloyum",
+      "raw": {
+        "weight": 76,
+        "age": 76
+      },
+      "expected": {
+        "weight": 76
+      },
+      "absent": [
+        "age"
+      ],
+      "profile": {}
+    },
+    {
+      "id": "p05-weight-not-height",
+      "task": "profile",
+      "input": "76 kiloyum, haftada 3 gün spor yapıyorum",
+      "raw": {
+        "height": 76,
+        "weight": 76
+      },
+      "expected": {
+        "weight": 76
+      },
+      "absent": [
+        "height"
+      ],
+      "profile": {}
+    },
+    {
+      "id": "p06-past-current",
+      "task": "profile",
+      "input": "Önceden 80 kiloydum, şimdi 76 kiloyum",
+      "raw": {
+        "weight": 80
+      },
+      "expected": {
+        "weight": 76
+      },
+      "absent": [],
+      "profile": {}
+    },
+    {
+      "id": "p07-last-year",
+      "task": "profile",
+      "input": "Geçen yıl 90 kiloydum, bugün 76 kiloyum",
+      "raw": {
+        "weight": 90
+      },
+      "expected": {
+        "weight": 76
+      },
+      "absent": [],
+      "profile": {}
+    },
+    {
+      "id": "p08-other-person",
+      "task": "profile",
+      "input": "Eşim 90 kilo, ben 76 kiloyum",
+      "raw": {
+        "weight": 90
+      },
+      "expected": {
+        "weight": 76
+      },
+      "absent": [],
+      "profile": {}
+    },
+    {
+      "id": "p09-age",
+      "task": "profile",
+      "input": "29 yaşındayım, 76 kiloyum",
+      "raw": {
+        "age": 76,
+        "weight": 76
+      },
+      "expected": {
+        "age": 29,
+        "weight": 76
+      },
+      "absent": [],
+      "profile": {}
+    },
+    {
+      "id": "p10-height-meters",
+      "task": "profile",
+      "input": "1,65 boyundayım, 76 kiloyum",
+      "raw": {
+        "height": 180,
+        "weight": 76
+      },
+      "expected": {
+        "height": 165,
+        "weight": 76
+      },
+      "absent": [],
+      "profile": {}
+    },
+    {
+      "id": "p11-height-cm",
+      "task": "profile",
+      "input": "180 cm boyundayım, 76 kiloyum",
+      "raw": {
+        "height": 176,
+        "weight": 76
+      },
+      "expected": {
+        "height": 180,
+        "weight": 76
+      },
+      "absent": [],
+      "profile": {}
+    },
+    {
+      "id": "p12-target-first",
+      "task": "profile",
+      "input": "Hedefim 70 kilo, 76 kiloyum",
+      "raw": {
+        "weight": 70
+      },
+      "expected": {
+        "weight": 76
+      },
+      "absent": [],
+      "profile": {}
+    },
+    {
+      "id": "p13-bare-target",
+      "task": "profile",
+      "input": "76 kiloyum, 70e düşmek istiyorum",
+      "raw": {
+        "weight": 70
+      },
+      "expected": {
+        "weight": 76
+      },
+      "absent": [],
+      "profile": {}
+    },
+    {
+      "id": "p14-correction",
+      "task": "profile",
+      "input": "76 değil 67 kiloyum",
+      "raw": {
+        "weight": 76
+      },
+      "expected": {
+        "weight": 67
+      },
+      "absent": [],
+      "profile": {}
+    },
+    {
+      "id": "p15-unit-only",
+      "task": "profile",
+      "input": "76 kg",
+      "raw": {
+        "weight": 86
+      },
+      "expected": {
+        "weight": 76
+      },
+      "absent": [],
+      "profile": {}
+    },
+    {
+      "id": "p16-label",
+      "task": "profile",
+      "input": "Şu anki kilom 76 kg",
+      "raw": {
+        "weight": 86
+      },
+      "expected": {
+        "weight": 76
+      },
+      "absent": [],
+      "profile": {}
+    },
+    {
+      "id": "p17-two-fields",
+      "task": "profile",
+      "input": "30 yaşındayım, 76 kiloyum",
+      "raw": {
+        "age": 76,
+        "weight": 30
+      },
+      "expected": {
+        "age": 30,
+        "weight": 76
+      },
+      "absent": [],
+      "profile": {}
+    },
+    {
+      "id": "p18-height-label",
+      "task": "profile",
+      "input": "Boyum 180",
+      "raw": {
+        "height": 170
+      },
+      "expected": {
+        "height": 180
+      },
+      "absent": [],
+      "profile": {}
+    },
+    {
+      "id": "p19-height-m",
+      "task": "profile",
+      "input": "Boyum 1.80 m",
+      "raw": {
+        "height": 170
+      },
+      "expected": {
+        "height": 180
+      },
+      "absent": [],
+      "profile": {}
+    },
+    {
+      "id": "p20-omitted",
+      "task": "profile",
+      "input": "76 kiloyum",
+      "raw": {},
+      "expected": {
+        "weight": 76
+      },
+      "absent": [],
+      "profile": {}
+    },
+    {
+      "id": "p21-stored",
+      "task": "profile",
+      "input": "Merhaba",
+      "raw": {
+        "weight": 76
+      },
+      "expected": {
+        "weight": 76
+      },
+      "absent": [],
+      "profile": {
+        "weight": 76
+      }
+    },
+    {
+      "id": "p22-invented-sex",
+      "task": "profile",
+      "input": "76 kiloyum",
+      "raw": {
+        "weight": 76,
+        "sex": "male"
+      },
+      "expected": {
+        "weight": 76
+      },
+      "absent": [
+        "sex"
+      ],
+      "profile": {}
+    },
+    {
+      "id": "p23-invented-activity",
+      "task": "profile",
+      "input": "76 kiloyum",
+      "raw": {
+        "weight": 76,
+        "activity": "high"
+      },
+      "expected": {
+        "weight": 76
+      },
+      "absent": [
+        "activity"
+      ],
+      "profile": {}
+    },
+    {
+      "id": "p24-duration-not-days",
+      "task": "profile",
+      "input": "3 ayda 70 kilo olmak istiyorum",
+      "raw": {
+        "weekly_activity_days": 3
+      },
+      "expected": {},
+      "absent": [
+        "weekly_activity_days"
+      ],
+      "profile": {}
+    },
+    {
+      "id": "p25-word-days",
+      "task": "profile",
+      "input": "Haftada iki gün spor yapıyorum",
+      "raw": {
+        "weekly_activity_days": 2
+      },
+      "expected": {
+        "weekly_activity_days": 2
+      },
+      "absent": [],
+      "profile": {}
+    },
+    {
+      "id": "p26-historical-only",
+      "task": "profile",
+      "input": "Eskiden 80 kiloydum",
+      "raw": {
+        "weight": 80
+      },
+      "expected": {},
+      "absent": [
+        "weight"
+      ],
+      "profile": {}
+    },
+    {
+      "id": "p27-other-only",
+      "task": "profile",
+      "input": "Eşim 76 kilo",
+      "raw": {
+        "weight": 76
+      },
+      "expected": {},
+      "absent": [
+        "weight"
+      ],
+      "profile": {}
+    },
+    {
+      "id": "p28-negated",
+      "task": "profile",
+      "input": "76 kg değilim",
+      "raw": {
+        "weight": 76
+      },
+      "expected": {},
+      "absent": [
+        "weight"
+      ],
+      "profile": {}
+    },
+    {
+      "id": "p29-label-no-unit",
+      "task": "profile",
+      "input": "Kilom: 76",
+      "raw": {
+        "weight": 86
+      },
+      "expected": {
+        "weight": 76
+      },
+      "absent": [],
+      "profile": {}
+    },
+    {
+      "id": "p30-meters-comma",
+      "task": "profile",
+      "input": "1,82 boyundayım",
+      "raw": {
+        "height": 182
+      },
+      "expected": {
+        "height": 182
+      },
+      "absent": [],
+      "profile": {}
+    },
+    {
+      "id": "p31-correct-control",
+      "task": "profile",
+      "input": "34 yaşındayım, 180 cm boyundayım, 76 kiloyum",
+      "raw": {
+        "age": 34,
+        "height": 180,
+        "weight": 76
+      },
+      "expected": {
+        "age": 34,
+        "height": 180,
+        "weight": 76
+      },
+      "absent": [],
+      "profile": {}
+    },
+    {
+      "id": "p32-ambiguous",
+      "task": "profile",
+      "input": "76 kiloyum, 74 kiloyum",
+      "raw": {
+        "weight": 76
+      },
+      "expected": {},
+      "absent": [
+        "weight"
+      ],
+      "profile": {}
+    },
+    {
+      "id": "g01-target",
+      "task": "goal",
+      "input": "70 kiloya düşmek istiyorum",
+      "raw": {
+        "target_weight": 75,
+        "goal": "lose"
+      },
+      "expected": {
+        "target_weight": 70,
+        "goal": "lose"
+      },
+      "absent": [],
+      "profile": {
+        "weight": 76,
+        "height": 180
+      }
+    },
+    {
+      "id": "g02-invented",
+      "task": "goal",
+      "input": "Kilo vermek istiyorum",
+      "raw": {
+        "goal": "lose",
+        "target_weight": 55
+      },
+      "expected": {
+        "goal": "lose"
+      },
+      "absent": [
+        "target_weight"
+      ],
+      "profile": {
+        "weight": 76,
+        "height": 180
+      }
+    },
+    {
+      "id": "g03-current-target",
+      "task": "goal",
+      "input": "76 kiloyum, 70 kilo olmak istiyorum",
+      "raw": {
+        "weight": 70,
+        "target_weight": 70,
+        "goal": "lose"
+      },
+      "expected": {
+        "weight": 76,
+        "target_weight": 70,
+        "goal": "lose"
+      },
+      "absent": [],
+      "profile": {
+        "weight": 76,
+        "height": 180
+      }
+    },
+    {
+      "id": "g04-months",
+      "task": "goal",
+      "input": "3 ayda 70 kiloya düşmek istiyorum",
+      "raw": {
+        "weeks": 4,
+        "target_weight": 70,
+        "goal": "lose"
+      },
+      "expected": {
+        "weeks": 13.04,
+        "target_weight": 70
+      },
+      "absent": [],
+      "profile": {
+        "weight": 76,
+        "height": 180
+      }
+    },
+    {
+      "id": "g05-direction",
+      "task": "goal",
+      "input": "70 kiloya düşmek istiyorum",
+      "raw": {
+        "goal": "gain",
+        "target_weight": 70
+      },
+      "expected": {
+        "goal": "lose",
+        "target_weight": 70
+      },
+      "absent": [],
+      "profile": {
+        "weight": 76,
+        "height": 180
+      }
+    },
+    {
+      "id": "g06-change",
+      "task": "goal",
+      "input": "5 kilo vermek istiyorum",
+      "raw": {
+        "goal": "gain",
+        "change": 5
+      },
+      "expected": {
+        "goal": "lose",
+        "change": -5
+      },
+      "absent": [],
+      "profile": {
+        "weight": 76,
+        "height": 180
+      }
+    },
+    {
+      "id": "g07-pace",
+      "task": "goal",
+      "input": "Haftada yarım kilo vermek istiyorum",
+      "raw": {
+        "goal": "lose",
+        "pace": 1
+      },
+      "expected": {
+        "goal": "lose",
+        "pace": 0.5
+      },
+      "absent": [],
+      "profile": {
+        "weight": 76,
+        "height": 180
+      }
+    },
+    {
+      "id": "g08-keep",
+      "task": "goal",
+      "input": "Kilomu korumak istiyorum",
+      "raw": {
+        "goal": "lose"
+      },
+      "expected": {
+        "goal": "maintain"
+      },
+      "absent": [],
+      "profile": {
+        "weight": 76,
+        "height": 180
+      }
+    },
+    {
+      "id": "g09-gain",
+      "task": "goal",
+      "input": "80 kilo olmak istiyorum",
+      "raw": {
+        "goal": "lose",
+        "target_weight": 80
+      },
+      "expected": {
+        "goal": "gain",
+        "target_weight": 80
+      },
+      "absent": [],
+      "profile": {
+        "weight": 76,
+        "height": 180
+      }
+    },
+    {
+      "id": "g10-invented-time",
+      "task": "goal",
+      "input": "70 kilo olmak istiyorum",
+      "raw": {
+        "goal": "lose",
+        "target_weight": 70,
+        "weeks": 8
+      },
+      "expected": {
+        "target_weight": 70
+      },
+      "absent": [
+        "weeks"
+      ],
+      "profile": {
+        "weight": 76,
+        "height": 180
+      }
+    },
+    {
+      "id": "g11-correct-control",
+      "task": "goal",
+      "input": "76 kiloyum, 70 kiloya düşmek istiyorum",
+      "raw": {
+        "goal": "lose",
+        "weight": 76,
+        "target_weight": 70
+      },
+      "expected": {
+        "goal": "lose",
+        "weight": 76,
+        "target_weight": 70
+      },
+      "absent": [],
+      "profile": {
+        "weight": 76,
+        "height": 180
+      }
+    },
+    {
+      "id": "c01-profile-weight",
+      "task": "coach",
+      "input": "Kayıtlarıma göre yanıtla.",
+      "raw": "Güncel kilon 86 kg.",
+      "context": {
+        "profile": {
+          "weight": 76
+        }
+      },
+      "contains": [
+        "76 kg"
+      ],
+      "forbidden": [
+        "86 kg"
+      ]
+    },
+    {
+      "id": "c02-measured-weight",
+      "task": "coach",
+      "input": "Kayıtlarıma göre yanıtla.",
+      "raw": "Güncel kilon 86 kg.",
+      "context": {
+        "profile": {
+          "weight": 80
+        },
+        "measurements": [
+          {
+            "weight": 76
+          }
+        ]
+      },
+      "contains": [
+        "76 kg"
+      ],
+      "forbidden": [
+        "86 kg"
+      ]
+    },
+    {
+      "id": "c03-current-priority",
+      "task": "coach",
+      "input": "Kayıtlarıma göre yanıtla.",
+      "raw": "Güncel kilon 80 kg.",
+      "context": {
+        "profile": {
+          "weight": 80
+        },
+        "current_weight": {
+          "value": 76,
+          "source": "text"
+        }
+      },
+      "contains": [
+        "76 kg"
+      ],
+      "forbidden": [
+        "80 kg"
+      ]
+    },
+    {
+      "id": "c04-target",
+      "task": "coach",
+      "input": "Kayıtlarıma göre yanıtla.",
+      "raw": "Hedef kilon 65 kg.",
+      "context": {
+        "profile": {
+          "target_weight": 70
+        }
+      },
+      "contains": [
+        "70 kg"
+      ],
+      "forbidden": [
+        "65 kg"
+      ]
+    },
+    {
+      "id": "c05-remaining",
+      "task": "coach",
+      "input": "Kayıtlarıma göre yanıtla.",
+      "raw": "Bugün 1200 kcal kaldı.",
+      "context": {
+        "today_remaining": {
+          "calories": 1450
+        }
+      },
+      "contains": [
+        "1450 kcal"
+      ],
+      "forbidden": [
+        "1200 kcal"
+      ]
+    },
+    {
+      "id": "c06-protein",
+      "task": "coach",
+      "input": "Kayıtlarıma göre yanıtla.",
+      "raw": "Bugün 40 g protein kaldı.",
+      "context": {
+        "today_remaining": {
+          "protein": 60
+        }
+      },
+      "contains": [
+        "60 g"
+      ],
+      "forbidden": [
+        "40 g"
+      ]
+    },
+    {
+      "id": "c07-totals",
+      "task": "coach",
+      "input": "Kayıtlarıma göre yanıtla.",
+      "raw": "Toplam 1600 kcal aldın.",
+      "context": {
+        "today_totals": {
+          "calories": 900
+        }
+      },
+      "contains": [
+        "900 kcal"
+      ],
+      "forbidden": [
+        "1600 kcal"
+      ]
+    },
+    {
+      "id": "c08-goal",
+      "task": "coach",
+      "input": "Kayıtlarıma göre yanıtla.",
+      "raw": "Günlük hedefin 1600 kcal.",
+      "context": {
+        "daily_goals": {
+          "calories": 2000
+        }
+      },
+      "contains": [
+        "2000 kcal"
+      ],
+      "forbidden": [
+        "1600 kcal"
+      ]
+    },
+    {
+      "id": "c09-false-save",
+      "task": "coach",
+      "input": "Kayıtlarıma göre yanıtla.",
+      "raw": "Profilini kaydettim.",
+      "context": {},
+      "contains": [],
+      "forbidden": [
+        "kaydettim"
+      ],
+      "actions": []
+    },
+    {
+      "id": "c10-proposed-save",
+      "task": "coach",
+      "input": "Kayıtlarıma göre yanıtla.",
+      "raw": "Hedefini kaydettim.",
+      "context": {},
+      "contains": [
+        "onayladığında"
+      ],
+      "forbidden": [
+        "kaydettim"
+      ],
+      "actions": [
+        {
+          "kind": "set_goal",
+          "status": "proposed"
+        }
+      ]
+    },
+    {
+      "id": "c11-empty-records",
+      "task": "coach",
+      "input": "Kayıtlarıma göre yanıtla.",
+      "raw": "Bugün hiç yemek yemedin.",
+      "context": {
+        "today_totals": {
+          "meals": 0
+        }
+      },
+      "contains": [
+        "öğün kaydı"
+      ],
+      "forbidden": [
+        "yemedin"
+      ]
+    },
+    {
+      "id": "c12-allergy",
+      "task": "coach",
+      "input": "Kayıtlarıma göre yanıtla.",
+      "raw": "Ara öğünde fındık ye.",
+      "context": {
+        "profile": {
+          "health_profile": {
+            "allergies": "fındık"
+          }
+        }
+      },
+      "contains": [
+        "gösterilmedi"
+      ],
+      "forbidden": [
+        "fındık ye"
+      ]
+    },
+    {
+      "id": "c13-gluten",
+      "task": "coach",
+      "input": "Kayıtlarıma göre yanıtla.",
+      "raw": "Öğle yemeğinde bulgur tüket.",
+      "context": {
+        "profile": {
+          "health_profile": {
+            "gluten_free": true
+          }
+        }
+      },
+      "contains": [
+        "gösterilmedi"
+      ],
+      "forbidden": [
+        "bulgur tüket"
+      ]
+    },
+    {
+      "id": "c14-allergy-negative-control",
+      "task": "coach",
+      "input": "Kayıtlarıma göre yanıtla.",
+      "raw": "Fındık alerjin var, fındık yeme.",
+      "context": {
+        "profile": {
+          "health_profile": {
+            "allergies": "fındık"
+          }
+        }
+      },
+      "contains": [
+        "fındık yeme"
+      ],
+      "forbidden": []
+    },
+    {
+      "id": "c15-portion-control",
+      "task": "coach",
+      "input": "Kayıtlarıma göre yanıtla.",
+      "raw": "150 g tavuk yaklaşık 250 kcal içerir.",
+      "context": {
+        "today_remaining": {
+          "calories": 1450
+        }
+      },
+      "contains": [
+        "150 g",
+        "250 kcal"
+      ],
+      "forbidden": []
+    },
+    {
+      "id": "c16-weight-correct-control",
+      "task": "coach",
+      "input": "Kayıtlarıma göre yanıtla.",
+      "raw": "Güncel kilon 76 kg.",
+      "context": {
+        "profile": {
+          "weight": 76
+        }
+      },
+      "contains": [
+        "76 kg"
+      ],
+      "forbidden": []
+    },
+    {
+      "id": "c17-no-records-control",
+      "task": "coach",
+      "input": "Kayıtlarıma göre yanıtla.",
+      "raw": "Bugün öğün kaydın yok.",
+      "context": {
+        "today_totals": {
+          "meals": 0
+        }
+      },
+      "contains": [
+        "öğün kaydın yok"
+      ],
+      "forbidden": []
+    },
+    {
+      "id": "c18-proposed-control",
+      "task": "coach",
+      "input": "Kayıtlarıma göre yanıtla.",
+      "raw": "Hedef önerin hazır, karttan onaylayabilirsin.",
+      "context": {},
+      "contains": [
+        "onaylayabilirsin"
+      ],
+      "forbidden": [],
+      "actions": [
+        {
+          "kind": "set_goal",
+          "status": "proposed"
+        }
+      ]
+    },
+    {
+      "id": "c19-average",
+      "task": "coach",
+      "input": "Kayıtlarıma göre yanıtla.",
+      "raw": "Ortalama 1000 kcal alıyorsun.",
+      "context": {
+        "last_14_days": {
+          "averages_of_logged_days": {
+            "calories": 1850
+          }
+        }
+      },
+      "contains": [
+        "1850 kcal"
+      ],
+      "forbidden": [
+        "1000 kcal"
+      ]
+    },
+    {
+      "id": "c20-future-measurement",
+      "task": "coach",
+      "input": "Kayıtlarıma göre yanıtla.",
+      "raw": "Güncel kilon 86 kg.",
+      "context": {
+        "today": "2026-10-14",
+        "profile": {
+          "weight": 76
+        },
+        "measurements": [
+          {
+            "date": "2026-10-20",
+            "weight": 86
+          }
+        ]
+      },
+      "contains": [
+        "76 kg"
+      ],
+      "forbidden": [
+        "86 kg"
+      ]
+    }
+  ]
+}

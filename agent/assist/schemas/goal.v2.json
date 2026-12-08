@@ -1,0 +1,180 @@
+{
+  "$id": "goal.v1",
+  "title": "Hedef taslağı",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "goal": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "enum": [
+        "lose",
+        "gain",
+        "maintain",
+        null
+      ]
+    },
+    "current_weight": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 25,
+      "maximum": 350
+    },
+    "target_weight": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 25,
+      "maximum": 350
+    },
+    "change_kg": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": -100,
+      "maximum": 100
+    },
+    "weeks": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 1,
+      "maximum": 260
+    },
+    "weekly_pace_kg": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 0.05
+    },
+    "deadline_text": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 60
+    },
+    "priorities": {
+      "type": "array",
+      "maxItems": 4,
+      "items": {
+        "type": "string",
+        "enum": [
+          "preserve_muscle",
+          "build_muscle",
+          "lose_fat",
+          "performance",
+          "energy",
+          "health",
+          "appearance"
+        ]
+      }
+    },
+    "protein_per_kg": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 0.8,
+      "maximum": 2.2
+    },
+    "habits": {
+      "type": "array",
+      "maxItems": 3,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "custom",
+              "logging",
+              "protein",
+              "energy",
+              "fiber"
+            ]
+          },
+          "title": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 120
+          },
+          "target_days": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 7
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 160
+          }
+        },
+        "required": [
+          "kind",
+          "target_days"
+        ]
+      }
+    },
+    "training": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "resistance_days_per_week": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 7
+        },
+        "cardio_days_per_week": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 7
+        }
+      },
+      "required": []
+    },
+    "special_condition": {
+      "type": "boolean"
+    },
+    "summary": {
+      "type": "string",
+      "maxLength": 400
+    },
+    "questions": {
+      "type": "array",
+      "maxItems": 2,
+      "items": {
+        "type": "string",
+        "maxLength": 160
+      }
+    }
+  },
+  "required": [
+    "goal",
+    "target_weight",
+    "change_kg",
+    "priorities",
+    "habits",
+    "special_condition",
+    "summary"
+  ]
+}

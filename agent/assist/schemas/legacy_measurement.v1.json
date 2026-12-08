@@ -1,0 +1,61 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "weight": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "body_fat": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "muscle_mass": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "waist": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "hip": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "chest": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "arm": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "thigh": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "height": {
+      "type": [
+        "number",
+        "null"
+      ]
+    }
+  },
+  "required": []
+}

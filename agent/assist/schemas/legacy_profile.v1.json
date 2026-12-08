@@ -1,0 +1,116 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "profile": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "height": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "weight": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "age": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "target_weight": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "sex": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "female",
+            "male",
+            "unspecified",
+            null
+          ]
+        },
+        "activity": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "low",
+            "light",
+            "moderate",
+            "high",
+            null
+          ]
+        },
+        "goal": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "lose",
+            "gain",
+            "maintain",
+            null
+          ]
+        }
+      },
+      "required": []
+    },
+    "goals": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "calories": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "protein": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "carbs": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "fat": {
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      },
+      "required": []
+    },
+    "special_condition": {
+      "type": "boolean"
+    },
+    "questions": {
+      "type": "array",
+      "maxItems": 3,
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "required": []
+}

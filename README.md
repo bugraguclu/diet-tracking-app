@@ -11,9 +11,9 @@ A nutrition tracker built for Turkish food, with an agentic AI coach that does t
 [![AI agent: NVIDIA Nemotron](https://img.shields.io/badge/AI%20agent-NVIDIA%20Nemotron-76B900?logo=nvidia&logoColor=white)](TECHNICAL.md)
 [![Django 5.2](https://img.shields.io/badge/Django-5.2-092E20?logo=django&logoColor=white)](#built-with)
 [![React 19](https://img.shields.io/badge/React-19-149ECA?logo=react&logoColor=white)](#built-with)
-[![Source: private](https://img.shields.io/badge/source-private-lightgrey)](#about)
+[![Agent source: MIT](https://img.shields.io/badge/agent%20source-MIT-blue)](agent)
 
-[Try it](#try-it) · [Screenshots](#screenshots) · [Agentic AI coach](#agentic-ai-coach) · [Features](#key-features) · [Technical report](TECHNICAL.md)
+[Try it](#try-it) · [Screenshots](#screenshots) · [Agentic AI coach](#agentic-ai-coach) · [Features](#key-features) · [Technical report](TECHNICAL.md) · [Agent source](agent)
 
 </div>
 
@@ -68,12 +68,12 @@ Open **[yemek-takibi.duckdns.org](https://yemek-takibi.duckdns.org)** in any bro
 | **Agentic**         | The coach does what you ask instead of telling you where to tap, with the same checks as the app's own forms. See [what it can do](#agentic-ai-coach). |
 | **Engineered**      | The AI reads your words; the calories come from the food database. On 40 Turkish meal descriptions kept out of development, this cut the typical calorie error from 13 % with the AI alone to 5 %. |
 | **Proactive**       | Weekly summaries, morning plans and target alerts arrive without being asked for, on a schedule you set. |
-| **In your control** | Every change the coach makes comes with an undo button, and a deleted meal can be restored for 10 minutes. A check stops the coach from saving an age, a weight or a food that does not appear in your own messages, and everything it remembers about you is listed and can be deleted. |
+| **In your control** | Every change the coach makes comes with an undo button, and a meal it deletes can be restored for 10 minutes. A check stops the coach from saving an age, a weight or a food that does not appear in your own messages, and everything it remembers about you is listed and can be deleted. |
 | **Private**         | The app does not send your name or email address to an AI model. Download everything as an Excel report or a complete JSON copy, and erase it all from Settings. |
 
 ## Agentic AI coach
 
-The coach is an AI agent, not a chatbot. It reads your records and changes them with the app's own tools, and it answers questions about them. Write to it in everyday Turkish, by typing or by voice, and ask for several things in one message. Each change appears as a card with an undo button.
+The coach is an AI agent, not a chatbot. It reads your records and changes them with the app's own tools, and it answers questions about them. Write to it in everyday Turkish, by typing or by voice, and ask for several things in one message. Each change appears as a card with an undo button. Its source code is open: [agent/](agent).
 
 **Meals**
 - **Logs a meal from a sentence or a photo.** "Kahvaltıda 2 haşlanmış yumurta ve 1 dilim beyaz peynir yedim" becomes a meal in your own measures, with values from the food database for every food it matches. If you leave out an amount, the coach can use what you usually eat.
@@ -120,8 +120,9 @@ The coach is an AI agent, not a chatbot. It reads your records and changes them 
 |  | |
 | :-- | :-- |
 | **Goals** | Lose, keep or gain weight, build muscle, or aim for a waist or body-fat target, with several goals side by side. You see the arrival date and the new daily targets before you save. |
-| **Targets** | Daily calories and macros are calculated from your age, sex, height, weight and activity level, or set by hand and reset with one tap. |
+| **Targets** | Daily calories and macros are calculated from your age, sex, height, weight, activity level and strength training, or set by hand and reset with one tap. |
 | **Health and diet** | The coach knows your allergies, lactose sensitivity and gluten-free eating. A suggestion that names a recorded allergen, such as nuts, eggs or milk, or a food with gluten is replaced with a short explanation. |
+| **Today screen** | Move, hide and bring back its cards; on desktop, widen or resize the chart. |
 | **Today card** | 25 dial designs: animated scenes that follow the time of day or the season, quiet patterns, or your own photo, which stays on your device. The whole app takes on the dial's colours. |
 
 <p align="center">
@@ -137,10 +138,10 @@ The coach is an AI agent, not a chatbot. It reads your records and changes them 
 | AI | An LLM agent with tool calling on NVIDIA NIM: Nemotron 3.5 Super VL for the coach, meal text and meal photos, Nemotron 3 Nano Omni as the photo fallback |
 | Backend | Python 3.13, Django 5.2, PostgreSQL 17 and a background worker for photos, memory and the coach's tasks |
 | Frontend | React 19 and Vite, installable as a progressive web app |
-| Infrastructure | Docker Compose on Oracle Cloud behind Caddy, with encrypted daily backups |
-| Quality | 1,295 backend tests, 528 passing browser tests (Playwright) and a live-model evaluation suite for the agent |
+| Infrastructure | Docker Compose on a self-hosted server behind Caddy, with daily backups kept on a second machine |
+| Quality | 1,468 backend tests, 606 passing browser tests (Playwright) and a live-model evaluation suite for the agent |
 
-How the agent is designed, kept safe and measured is in the **[technical report](TECHNICAL.md)**.
+How the agent is designed, kept safe and measured is in the **[technical report](TECHNICAL.md)**; its code is in **[agent/](agent)**.
 
 > [!NOTE]
 > Diet Tracking App is not a medical application. Its numbers are estimates; for a health condition, pregnancy or an eating disorder, follow a professional's advice.
@@ -149,4 +150,4 @@ How the agent is designed, kept safe and measured is in the **[technical report]
 
 Built by **Buğra Güçlü**, an Industrial Engineering and Business Administration student at Galatasaray University working on applied AI. I designed the product and its AI agent, defined how it is evaluated and decided what ships; much of the code was written with AI coding agents (Claude Code and Codex) under that direction.
 
-The source code is private, and I'm happy to walk through it. [LinkedIn](https://www.linkedin.com/in/bugraguclu) · [GitHub](https://github.com/bugraguclu)
+The coach agent is open source under the MIT License in [agent/](agent); the rest of the app's code is private, and I'm happy to walk through it. [LinkedIn](https://www.linkedin.com/in/bugraguclu) · [GitHub](https://github.com/bugraguclu)

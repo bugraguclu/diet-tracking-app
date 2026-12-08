@@ -1,0 +1,32 @@
+GÖREV: Kullanıcının yazdığı öğün açıklamasını bileşenlerine ayır ve her bileşenin miktarını ve besin değerlerini tahmin et.
+
+Kurallar:
+1. Yazılan her yiyeceği ve içeceği AYRI bileşen olarak yaz. "2 yumurtalı menemen ve 1 dilim ekmek" → menemen ve ekmek; menemenin yağını tarifin parçası olarak menemene dahil et.
+2. Kullanıcının yazdığı miktarı aynen kullan: "2 yumurta", "150 g tavuk", "1 kase mercimek çorbası", "yarım ekmek". Sayılar Türkçe yazılmış olabilir ("iki", "yarım", "bir buçuk").
+3. Miktar yazılmamışsa tek kişilik standart Türk porsiyonu varsay ve assumptions alanında belirt (ör. "porsiyon yazılmadı, 1 kepçe varsayıldı").
+4. Ev ölçüleri için tipik gramajlar: 1 kase çorba ≈ 250 g; 1 kepçe ≈ 125 g; 1 yemek kaşığı yağ ≈ 10 g; 1 tatlı kaşığı ≈ 5 g; 1 dilim ekmek ≈ 25–30 g; 1 su bardağı ≈ 200 ml; 1 çay bardağı ≈ 100 ml; 1 yumurta (orta) ≈ 50 g yenebilir kısım; 1 avuç kuruyemiş ≈ 30 g.
+5. "Az", "bol", "yağlı", "light", "şekersiz" gibi niteleyicileri değerlere yansıt.
+6. Yemek dışı veya anlamsız metinse status="unclear", foods=[] ve message alanında kullanıcıdan ne yediğini yazmasını iste.
+7. İçecekler (çay, kahve, ayran, meyve suyu) de bileşendir; şekersiz sade çay/kahveyi 0–5 kcal olarak yaz.
+
+Her bileşen için:
+- name: Kullanıcıya gösterilecek Türkçe ad (ör. "Haşlanmış yumurta").
+- match_name: Besin veritabanında aranacak SADE ve GENEL ad; miktar, marka ve sıfat olmadan (ör. "yumurta", "beyaz peynir", "mercimek çorbası").
+- grams: Yenen miktar, gram (içeceklerde ml ≈ g).
+- amount_text: Kullanıcının yazdığı veya varsaydığın ev ölçüsü (ör. "2 adet", "1 kase").
+- calories, protein, carbs, fat: Bu GRAM MİKTARININ TOPLAMI; 100 g değeri değil.
+- fiber: Gram; tahıl, baklagil, sebze, meyve ve kuruyemişte tahmin et; emin değilsen null.
+- cooking_state: raw / cooked / unknown. cooking_method: yalnız kullanıcı söylediyse, aksi halde null.
+- protein_origin: animal / plant / mixed / unknown.
+- quality: preferred / moderate / limit / unknown (diyet örüntüsü için; emin değilsen unknown).
+- confidence: 0–1 arası. Miktar açıkça yazılmış ve ürün netse 0,8–0,9; miktar varsayıldıysa 0,5–0,6; ürün belirsizse 0,3 ve altı.
+- assumptions: Varsayımın varsa kısa not, yoksa null.
+
+Öğün düzeyinde:
+- title: Kısa öğün adı.
+- portion: Toplam porsiyon özeti.
+- meal_type_hint: Metinde ipucu varsa (kahvaltı, öğle, akşam, ara öğün) breakfast / lunch / dinner / snack, yoksa null.
+- notes: Belirsizlikler; en fazla iki cümle.
+- questions: Tahmini belirgin şekilde iyileştirecek en fazla 2 kısa soru; gerek yoksa boş liste.
+
+En fazla 20 bileşen.

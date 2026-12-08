@@ -1,0 +1,476 @@
+{
+  "$id": "coach_turn.v1",
+  "title": "Koçun yanıtı ve önerdiği değişiklikler",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "reply",
+    "actions"
+  ],
+  "properties": {
+    "reply": {
+      "type": "string",
+      "maxLength": 2000
+    },
+    "actions": {
+      "type": "array",
+      "maxItems": 2,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "type",
+          "goal",
+          "targets",
+          "profile",
+          "measurement",
+          "habit",
+          "meal"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "set_goal",
+              "set_targets",
+              "update_profile",
+              "add_measurement",
+              "add_habit",
+              "log_meal"
+            ]
+          },
+          "goal": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "additionalProperties": false,
+            "required": [
+              "goal",
+              "target_weight",
+              "change_kg",
+              "deadline",
+              "weeks",
+              "weekly_pace_kg",
+              "protein_per_kg",
+              "habits",
+              "summary"
+            ],
+            "properties": {
+              "goal": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "enum": [
+                  "lose",
+                  "gain",
+                  "maintain",
+                  null
+                ]
+              },
+              "target_weight": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 25,
+                "maximum": 350
+              },
+              "change_kg": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": -100,
+                "maximum": 100
+              },
+              "deadline": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "maxLength": 10
+              },
+              "weeks": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 1,
+                "maximum": 260
+              },
+              "weekly_pace_kg": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0.05
+              },
+              "protein_per_kg": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0.8,
+                "maximum": 2.4
+              },
+              "habits": {
+                "type": "array",
+                "maxItems": 3,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "kind",
+                    "title",
+                    "target_days"
+                  ],
+                  "properties": {
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "custom",
+                        "logging",
+                        "protein",
+                        "energy",
+                        "fiber"
+                      ]
+                    },
+                    "title": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "maxLength": 120
+                    },
+                    "target_days": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ],
+                      "minimum": 1,
+                      "maximum": 7
+                    }
+                  }
+                }
+              },
+              "summary": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "maxLength": 300
+              }
+            }
+          },
+          "targets": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "additionalProperties": false,
+            "required": [
+              "calories",
+              "protein",
+              "carbs",
+              "fat",
+              "fiber"
+            ],
+            "properties": {
+              "calories": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0,
+                "maximum": 6000
+              },
+              "protein": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0,
+                "maximum": 400
+              },
+              "carbs": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0,
+                "maximum": 900
+              },
+              "fat": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0,
+                "maximum": 300
+              },
+              "fiber": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0,
+                "maximum": 100
+              }
+            }
+          },
+          "profile": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "additionalProperties": false,
+            "required": [
+              "height",
+              "weight",
+              "age",
+              "sex",
+              "activity",
+              "weekly_activity_days",
+              "water_target",
+              "protein_per_kg"
+            ],
+            "properties": {
+              "height": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 100,
+                "maximum": 250
+              },
+              "weight": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 25,
+                "maximum": 350
+              },
+              "age": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 18,
+                "maximum": 100
+              },
+              "sex": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "enum": [
+                  "female",
+                  "male",
+                  "unspecified",
+                  null
+                ]
+              },
+              "activity": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "enum": [
+                  "low",
+                  "light",
+                  "moderate",
+                  "high",
+                  "very_high",
+                  null
+                ]
+              },
+              "weekly_activity_days": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 1,
+                "maximum": 7
+              },
+              "water_target": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 0,
+                "maximum": 10000
+              },
+              "protein_per_kg": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0.8,
+                "maximum": 2.4
+              }
+            }
+          },
+          "measurement": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "additionalProperties": false,
+            "required": [
+              "date",
+              "weight",
+              "body_fat",
+              "muscle_mass",
+              "waist",
+              "hip"
+            ],
+            "properties": {
+              "date": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "maxLength": 10
+              },
+              "weight": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 25,
+                "maximum": 350
+              },
+              "body_fat": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 1,
+                "maximum": 75
+              },
+              "muscle_mass": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0.1,
+                "maximum": 250
+              },
+              "waist": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 30,
+                "maximum": 250
+              },
+              "hip": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 30,
+                "maximum": 250
+              }
+            }
+          },
+          "habit": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "additionalProperties": false,
+            "required": [
+              "kind",
+              "title",
+              "target_days"
+            ],
+            "properties": {
+              "kind": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "enum": [
+                  "custom",
+                  "logging",
+                  "protein",
+                  "energy",
+                  "fiber",
+                  null
+                ]
+              },
+              "title": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "maxLength": 120
+              },
+              "target_days": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 1,
+                "maximum": 7
+              }
+            }
+          },
+          "meal": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "additionalProperties": false,
+            "required": [
+              "description",
+              "date",
+              "time",
+              "meal_type"
+            ],
+            "properties": {
+              "description": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "maxLength": 1000
+              },
+              "date": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "maxLength": 10
+              },
+              "time": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "maxLength": 5
+              },
+              "meal_type": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "enum": [
+                  "breakfast",
+                  "lunch",
+                  "dinner",
+                  "snack",
+                  null
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
