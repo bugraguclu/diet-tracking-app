@@ -140,7 +140,7 @@ The coach is an AI agent, not a chatbot. It reads your records and changes them 
 | Backend | Python 3.13, Django 5.2, PostgreSQL 17 and two background workers for photos, memory and the coach's tasks |
 | Frontend | React 19 and Vite, installable as a progressive web app |
 | Infrastructure | Docker Compose on a self-hosted server behind Caddy, with daily backups kept on a second machine |
-| Quality | 1,468 backend tests, 606 passing browser tests (Playwright) and a live-model evaluation suite for the agent, and a benchmark of 245 real photos of Turkish plates |
+| Quality | 1,468 backend tests, 606 browser tests (Playwright), a live-model evaluation suite for the agent and a benchmark of 245 real photos of Turkish plates |
 
 How the agent is designed, kept safe, measured and used is in the **[technical report](TECHNICAL.md)**; how the photo reader was measured is in the **[photo study](PHOTO_EVALUATION.md)**; the agent's code is in **[agent/](agent)**.
 
