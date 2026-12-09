@@ -13,7 +13,7 @@ A nutrition tracker built for Turkish food, with an agentic AI coach that does t
 [![React 19](https://img.shields.io/badge/React-19-149ECA?logo=react&logoColor=white)](#built-with)
 [![Agent source: MIT](https://img.shields.io/badge/agent%20source-MIT-blue)](agent)
 
-[Try it](#try-it) · [Screenshots](#screenshots) · [Agentic AI coach](#agentic-ai-coach) · [Features](#key-features) · [Technical report](TECHNICAL.md) · [Agent source](agent)
+[Try it](#try-it) · [Screenshots](#screenshots) · [Agentic AI coach](#agentic-ai-coach) · [Features](#key-features) · [Technical report](TECHNICAL.md) · [Photo study](PHOTO_EVALUATION.md) · [Agent source](agent)
 
 </div>
 
@@ -67,6 +67,7 @@ Open **[yemek-takibi.duckdns.org](https://yemek-takibi.duckdns.org)** in any bro
 | **Turkish**         | 476 foods centred on Turkish cooking, 133 of them calculated from their recipes: from mercimek çorbası and karnıyarık to regional dishes such as keşkek, kuymak and perde pilavı. Amounts are understood in 22 household measures, from a tea glass to a matchbox-sized piece of cheese. |
 | **Agentic**         | The coach does what you ask instead of telling you where to tap, with the same checks as the app's own forms. See [what it can do](#agentic-ai-coach). |
 | **Engineered**      | The AI reads your words; the calories come from the food database. On 40 Turkish meal descriptions kept out of development, this cut the typical calorie error from 13 % with the AI alone to 5 %. |
+| **Measured**        | AI changes are measured, including on data kept apart from development. A study on 245 real photos of Turkish plates rebuilt the photo reader one change at a time and found which three changes carry its gains. See the [photo study](PHOTO_EVALUATION.md). |
 | **Proactive**       | Weekly summaries, morning plans and target alerts arrive without being asked for, on a schedule you set. |
 | **In your control** | Every change the coach makes comes with an undo button, and a meal it deletes can be restored for 10 minutes. A check stops the coach from saving an age, a weight or a food that does not appear in your own messages, and everything it remembers about you is listed and can be deleted. |
 | **Private**         | The app does not send your name or email address to an AI model. Download everything as an Excel report or a complete JSON copy, and erase it all from Settings. |
@@ -136,12 +137,12 @@ The coach is an AI agent, not a chatbot. It reads your records and changes them 
 | Layer | Technology |
 |---|---|
 | AI | An LLM agent with tool calling on NVIDIA NIM: Nemotron 3.5 Super VL for the coach, meal text and meal photos, Nemotron 3 Nano Omni as the photo fallback |
-| Backend | Python 3.13, Django 5.2, PostgreSQL 17 and a background worker for photos, memory and the coach's tasks |
+| Backend | Python 3.13, Django 5.2, PostgreSQL 17 and two background workers for photos, memory and the coach's tasks |
 | Frontend | React 19 and Vite, installable as a progressive web app |
 | Infrastructure | Docker Compose on a self-hosted server behind Caddy, with daily backups kept on a second machine |
-| Quality | 1,468 backend tests, 606 passing browser tests (Playwright) and a live-model evaluation suite for the agent |
+| Quality | 1,468 backend tests, 606 passing browser tests (Playwright) and a live-model evaluation suite for the agent, and a benchmark of 245 real photos of Turkish plates |
 
-How the agent is designed, kept safe and measured is in the **[technical report](TECHNICAL.md)**; its code is in **[agent/](agent)**.
+How the agent is designed, kept safe, measured and used is in the **[technical report](TECHNICAL.md)**; how the photo reader was measured is in the **[photo study](PHOTO_EVALUATION.md)**; the agent's code is in **[agent/](agent)**.
 
 > [!NOTE]
 > Diet Tracking App is not a medical application. Its numbers are estimates; for a health condition, pregnancy or an eating disorder, follow a professional's advice.

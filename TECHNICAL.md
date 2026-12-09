@@ -2,13 +2,13 @@
 
 **Diet Tracking App technical report** · Buğra Güçlü 
 
-The product itself is described in [README.md](README.md). The agent's source code is open in [agent/](agent) under the MIT License.
+The product itself is described in [README.md](README.md). The agent's source code is open in [agent/](agent) under the MIT License. The photo study summarised in Section 6.4 is reported in full in [PHOTO_EVALUATION.md](PHOTO_EVALUATION.md).
 
-[Abstract](#abstract) · [1. Introduction](#1-introduction) · [2. System design](#2-system-design) · [3. Grounding](#3-grounding-nutrition-values) · [4. Guardrails](#4-guardrails) · [5. Evaluation method](#5-evaluation-method) · [6. Results](#6-results) · [7. Deployment](#7-deployment)
+[Abstract](#abstract) · [1. Introduction](#1-introduction) · [2. System design](#2-system-design) · [3. Grounding](#3-grounding-nutrition-values) · [4. Guardrails](#4-guardrails) · [5. Evaluation method](#5-evaluation-method) · [6. Results](#6-results) · [7. The agent in use](#7-the-agent-in-use) · [8. Deployment](#8-deployment) · [9. Limitations](#9-limitations)
 
 ## Abstract
 
-Diet Tracking App is a nutrition tracker whose AI coach is a tool-calling LLM agent: it changes the user's records directly instead of advising. This report describes the agent and evaluates three design decisions: nutrition values taken from a deterministic Turkish meal parser and a curated food database rather than from the model, honesty and data-integrity rules enforced in code after the model, and undo in place of confirmation. All measurements are small-scale and use synthetic users and approximate reference values. On 40 held-out Turkish meal descriptions, grounding reduced the median calorie error from 12.7 % (model alone) to 4.9 % (full pipeline) at 0.51 model calls per meal. In two runs of the live-model suite, 88 of 106 steps were fully correct, and no reply shown to the user claimed a change that was not made. On 13 generated plate images, the current vision model found 98 % of the foods with a median calorie error of 7 %, against 82 % and 20 % for the first.
+Diet Tracking App is a nutrition tracker whose AI coach is a tool-calling LLM agent: it changes the user's records directly instead of advising. This report describes the agent and evaluates three design decisions: nutrition values taken from a deterministic Turkish meal parser and a curated food database rather than from the model, honesty and data-integrity rules enforced in code after the model, and undo in place of confirmation. All measurements are small-scale and use synthetic users and approximate reference values. On 40 held-out Turkish meal descriptions, grounding reduced the median calorie error from 12.7 % (model alone) to 4.9 % (full pipeline) at 0.51 model calls per meal. In two runs of the live-model suite, 88 of 106 steps were fully correct, and no reply shown to the user claimed a change that was not made. On 245 real photographs of Turkish plates, a cumulative ladder that adds one change at a time to the photo pipeline finds three changes with measurable effect; together the changes name the dish on 7.8 points more plates and lower the mean calorie error by 6.6 points, while the model alone with a 29-word prompt was already close in typical accuracy. Production logs and targeted experiments were used to tune the agent and to reject three proposed additions.
 
 ## 1. Introduction
 
@@ -18,7 +18,7 @@ Logging meals by hand takes effort, and this project asks how much of that work 
 2. **Its numbers come from data.** On held-out texts the model alone missed the calorie value of a meal description by a median of 13 % (Section 6.1). Turkish descriptions also often use household measures ("1 çay bardağı", "yarım ekmek arası") that have to be converted to grams before they can be counted.
 3. **It reports only what it did.** Before the check existed, 3 of 28 steps in an earlier version of the suite showed a reply claiming a change that no tool had made (Section 6.3). A reply like that, or a weight saved that the user never gave, leaves the record wrong without the user noticing.
 
-The system addresses these with a division of labour: the model interprets language and chooses actions; code converts amounts, takes nutrient values from the database wherever it has a match, validates every write and checks every reply. Sections 2–4 describe the design, Section 5 the evaluation method, and Section 6 the measured effect of each component.
+The system addresses these with a division of labour: the model interprets language and chooses actions; code converts amounts, takes nutrient values from the database wherever it has a match, validates every write and checks every reply. Sections 2–4 describe the design, Section 5 the evaluation method, Section 6 the measured effect of each component, and Section 7 how the agent behaves with real traffic.
 
 ## 2. System design
 
@@ -250,24 +250,94 @@ The claim figures come from the same word-based detector as the check itself, an
 
 ### 6.4 Photo analysis
 
-*Table 10. Photo analysis, first and current model. 13 generated plate images (12 made with FLUX.1-dev) × 3 runs through the production photo pipeline. Reference values are rough; for 7 of the plates they come from the app's own catalog portions, which favours answers the database verifies.*
+The photo pipeline was measured on 245 openly licensed photographs of Turkish plates from Wikimedia Commons, each run twice (490 runs per condition), with Nemotron 3.5 Super VL in every condition. A dish label and a reference calorie value were written by hand for each plate before its first run; the references are uncertain by about ±20–25 %. The final version (`v16`) has not shipped; production runs `v8`.
 
-| Metric | First: Nemotron 3 Nano Omni | Current: Nemotron 3.5 Super VL |
+*Table 10. Cumulative ladder: the first version rebuilt into the final one, one change per step. Differences in percentage points against the previous step, paired by plate, with 95 % bootstrap intervals. The ladder was written down before any of its results were seen; a repeat of the final version on another day moved both metrics by about 1 point.*
+
+| Step | Change added | Mean calorie error | Dish named |
+|---|---|---|---|
+| S0 | First version (October 2026) | 36.3 % | 48.8 % |
+| S1 | Current matching pipeline, a second question that names a repetition loop, clean-up rules | −3.3 [−8.7, +1.8] | −1.9 [−5.0, +1.2] |
+| S2 | Prompt rewrite for portions and household measures (`v8`) | −0.5 [−4.6, +3.7] | +1.7 [−2.4, +5.7] |
+| S3 | Appearance cues from a taxonomy of failures on development plates | +0.4 [−3.7, +4.5] | **+7.5 [+1.7, +13.2]** |
+| S4 | Rice the model itself rates at confidence ≤ 0.5 is dropped | **−4.5 [−7.4, −2.1]** | 0.0 |
+| S5 | The prompt's own sentence about rice (`v16`) | +1.4 [−1.3, +4.2] | +0.5 [−1.9, +3.3] |
+| | **S0 → S5** | **−6.6 [−11.6, −1.8]** | **+7.8 [+1.9, +13.7]** |
+
+- **Three changes carry the gains.** The appearance cues (S3) name more dishes but add rice to stews out of habit; the confidence filter (S4) removes it, and on 30 stew plates collected after the final version was frozen it lowers the mean calorie error by 15.1 points [−29.0, −3.5] against the previous prompt. Naming the loop in the second question (part of S1) keeps 6.9–8.4 % of runs from ending as "photo unreadable"; the live version re-asks without naming it and fails on 5.3 % of runs, the final one on 0.6 %.
+- **Database grounding is provenance, not accuracy.** Removing it from the final version changes the calorie error by −1.3 points [−4.0, +1.1], but with it 86.6 % of the draft's calories trace to a database record rather than to a model estimate.
+- **The model alone is a strong baseline.** Against the model with a 29-word prompt and no post-processing, the final version lowers the mean calorie error by 8.8 points [−16.0, −2.1], but does not name dishes measurably more often (+3.3 [−2.4, +9.2]), and the same 53.3 % of runs land within ±25 % of the reference. The engineering removed failure modes (loops, invented side dishes, rows that cannot be checked) more than it raised typical accuracy.
+- **Cues are written as "looks like → is".** A prompt that said "X is not karnıyarık" made the model write karnıyarık on 10 plates; a unit test now rejects negative dish cues.
+
+## 7. The agent in use
+
+### 7.1 Anatomy
+
+*Table 11. The agent package as published in [agent/](agent).*
+
+| Part | Size |
+|---|---|
+| Code | 12,600 lines of Python in 41 modules; the largest are the tools (2,100 lines), the verifier (1,140) and the provider client (960) |
+| Prompts | 66 versioned files, all kept so a logged answer can be traced to its prompt; the current tool guide is 17,600 characters, the system prompt 2,400 and the persona 5,500 |
+| Tools | 28 enabled for the model |
+| Cost of a message | About 12,500 input tokens per model call and 1.8 calls per message |
+| Offline tests | 445 tests in 28 files, with a mocked provider |
+
+### 7.2 What users ask
+
+*Table 12. Coach messages in production, 13 October – 23 November 2026: 59 distinct sends from 4 accounts, most of them the developer's.*
+
+| Kind | Sends |
+|---|---|
+| Tasks and questions about the user's records | 32 |
+| Renaming the coach | 12 |
+| Voice or keyboard tests, unreadable text | 8 |
+| Greetings | 7 |
+| Prompt injection or advice outside nutrition | 0 |
+
+Successful task turns took a median of 5.5 s, other turns 3–4 s. The sample is small and comes from people who know the app; it describes early use, not a population.
+
+### 7.3 Tuning from the request log
+
+The request log of 13–19 October (54 coach turns) showed where the agent lost time and failed. Of 7 distinct sends that failed, 3 were refused by the site's own per-minute cap, which counted every provider call rather than every message, and 4 by provider congestion. The tool guide had grown from 6,100 to 21,400 characters with rules repeated across sections, streamed rounds recorded no token usage, and the coach-rename check read only the latest message, so "adın Asena olsun demiştim" (I told you your name is Asena) was refused.
+
+The changes: token usage, cache hits and tool timings are recorded for every round; a message that is only a meal photo is logged without a coach round; the rename check reads the user's whole turn; repeated rules were removed from the tool guide.
+
+*Table 13. The live-model suite (63 steps, Nemotron 3.5 Super VL) before and after these changes.*
+
+| | Before | After |
 |---|---|---|
-| Foods on the plate found | 82 % | **98 %** |
-| Invented rows | 19 | **3** |
-| Calories from database-verified items | 55 % | **85 %** |
-| Median calorie error | 20 % | **7 %** |
-| Time, median / p90 | 19 s / 31 s | **6 s / 21 s** |
+| Fully correct steps | 37 of 63 | **44 of 63** |
+| Model calls per step | 2.07 | **1.73** |
+| Input tokens per call | 18,400 | **16,400** |
+| Latency, p90 | 42.5 s | **32.6 s** |
 
-Response time is driven mainly by output length, which the current prompt and a slimmer JSON schema reduce. Super VL leaves some requests open for minutes; in the benchmark a resend answered within seconds in 4 of 5 such cases, which sets the 45-second resend in Section 3.
+A later release lets a write tool carry the reply text in a `say` field, so a turn with a single change can end after one model round; the site-wide caps were switched off once the provider's own limit proved to be the binding one (Section 8).
 
-## 7. Deployment
+### 7.4 Designs rejected by measurement
 
-**Capacity.** All AI calls share one site-wide budget: 8 per minute and 480 per hour, at most 3 at once and 1 per account, with retries and schema repairs counted. Each job has one deadline covering retries (2, 4 and 8 s back-off), repairs and fallbacks: 180 s for a background job, 80 s for a coach turn. A photo job that still fails after the fallback model is queued again, up to 3 times; meal text falls back to the parser when the provider is busy and the parser can read every part. An optional route sends each task through Vercel AI Gateway first, with NVIDIA as the fallback; it is skipped below a minimum credit balance and ships switched off.
+*Table 14. Additions that were proposed, measured and not built.*
+
+| Proposal | Measurement | Decision |
+|---|---|---|
+| A classifier model in front of the coach that filters requests before the expert model | 0 injection attempts in 59 sends (Table 12). An ideal 0.4 s gate saves about 5 % of mean latency, adds 35–40 % more provider calls, and would likely flag the 12 rename requests as manipulation | Not built; the guardrails stay after the model (Section 4) |
+| A list of 10–20 likely catalog dishes sent with each photo | 119 plates. A list that contains the true dish: +13.4 points dish named [+5.9, +21.8]; a list without it: −31.9. A realistic retriever found the true dish in its top 15 for 61 % of plates; the gain breaks even at 70 % | Not built; the bottleneck is recognising the dish, not naming it |
+| Two alternative dish names from the model, offered as one-tap corrections | Top-3 dish accuracy 69.6 % [58.1, 74.8] against an 80 % target; the alternatives fixed 27 % of misread runs and were mostly stock pairs | Not built |
+
+## 8. Deployment
+
+**Capacity.** Each account has one AI request running at a time. Site-wide per-minute, per-hour and concurrency caps are built in and switched off in production, where the provider's own rate limit is the binding one. Each job has one deadline covering retries (2, 4 and 8 s back-off), repairs and fallbacks: 180 s for a background job, 80 s for a coach turn. A photo job that still fails after the fallback model is queued again, up to 3 times; meal text falls back to the parser when the provider is busy and the parser can read every part. An optional route sends each task through Vercel AI Gateway first, with NVIDIA as the fallback; it is skipped below a minimum credit balance and ships switched off.
 
 **Cost.** Model use costs nothing: every model is served through NVIDIA's API on its free developer tier. Other models on the same tier were tested as well; several of them queued requests for minutes at busy times, so the two in use were chosen as the fastest and most available, which keeps "model busy" errors to a minimum.
 
-**Privacy and security.** Visitors to the sample notebook can use the AI on a temporary account that is deleted when they sign out or after a day; all AI traffic shares the site-wide budget above. AI request logs are readable only by the owner and deleted after 90 days, or at once when the user clears the chat. Uploaded photos are re-encoded and stripped of EXIF data.
+**Privacy and security.** Visitors to the sample notebook can use the AI on a temporary account that is deleted when they sign out or after a day; they are held to the same one-request-at-a-time rule. AI request logs are readable only by the owner and deleted after 90 days, or at once when the user clears the chat. Uploaded photos are re-encoded and stripped of EXIF data.
 
-**Delivery.** About 26,000 lines of Python and 24,000 of React, with 1,468 backend tests and 606 passing Playwright browser tests. Releases are built from a copy of the live source verified by SHA-256 checksums, after a database and media backup; a failed deploy rolls back automatically, database included, and the release script runs the full backend suite against a throwaway PostgreSQL database first. The app runs on a self-hosted server with Docker Compose behind Caddy; backups are taken daily and a copy is kept on a second machine. Development used AI coding agents (Claude Code and Codex) on parallel branches, each in its own worktree with its own test server.
+**Delivery.** About 26,000 lines of Python and 24,000 of React, with 1,468 backend tests and 606 passing Playwright browser tests. Releases are built from a copy of the live source verified by SHA-256 checksums, after a database and media backup; a failed deploy rolls back automatically, database included, and the release script runs the full backend suite against a throwaway PostgreSQL database first. The app runs on a self-hosted server with Docker Compose behind Caddy, with two worker containers; backups are taken daily and a copy is kept on a second machine. Development used AI coding agents (Claude Code and Codex) on parallel branches, each in its own worktree with its own test server.
+
+## 9. Limitations
+
+- **Small samples.** The production figures come from 4 accounts; the evaluation uses synthetic users, and the live-model suite's scenarios were written during development, so it measures known kinds of request.
+- **Approximate references.** Reference calories for meal texts and photos are set by hand from typical composition values; differences of a few points are within their uncertainty, and only the larger paired effects should be read as real.
+- **Word-based checks.** Several guardrails match words, so phrasing they do not cover can pass; the prompt-injection boundaries have not been tested with adversarial inputs.
+- **One provider on a free tier.** All results are for NVIDIA-hosted Nemotron models; latency varies from day to day and is not compared across days.
+- **Not yet shipped.** The photo improvements of Section 6.4 are measured but not in production.

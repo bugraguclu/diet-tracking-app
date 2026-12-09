@@ -15,6 +15,7 @@ The agent is a Django package from a larger app. It imports the app's models and
 | Checks after the model: numbers, claims, values never given | [`assist/checks.py`](assist/checks.py), [`assist/verify.py`](assist/verify.py), [`assist/coach_rules.py`](assist/coach_rules.py) |
 | Long-term memory and the background scan | [`assist/memory.py`](assist/memory.py), [`assist/memory_worker.py`](assist/memory_worker.py) |
 | Scheduled tasks and target alerts | [`assist/schedule.py`](assist/schedule.py) |
+| How the agent behaves with real traffic, and designs rejected by measurement | [Technical report, Section 7](../TECHNICAL.md#7-the-agent-in-use) |
 | Evaluation | [`assist/evaluation.py`](assist/evaluation.py), [`assist/evals/agent.v1.json`](assist/evals/agent.v1.json), [`acceptance/`](acceptance), [`commands/evaluate_agent.py`](commands/evaluate_agent.py) |
 
 ## Contents
