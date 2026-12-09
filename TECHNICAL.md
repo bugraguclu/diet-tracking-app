@@ -146,7 +146,7 @@ The model names foods and amounts; code turns them into grams and, wherever the 
 ```mermaid
 flowchart LR
   T["'2 yumurta, 1 dilim beyaz peynir,<br/>yarım ekmek arası köfte, 2 çay'"] --> P{"Turkish parser:<br/>every part read?"}
-  P -- "yes, 2–5 ms" --> D[("Food database<br/>476 foods · 133 recipes<br/>22 household measures")]
+  P -- "yes, 2–5 ms" --> D[("Food database<br/>477 foods · 134 recipes<br/>22 household measures")]
   P -- "no" --> L["LLM names foods and grams<br/>JSON schema + one repair round"]
   L --> V["Verifier: each item matched to the database,<br/>confidence score, second round on disagreement,<br/>double-count guard"]
   V --> D
@@ -154,9 +154,9 @@ flowchart LR
 ```
 
 - **Parser.** Reads amounts before or after the food ("200 gr ıspanaklı börek", "ıspanaklı börek 200 gr"), number words ("iki yumurta bir muz"), fractions ("yarım kilo sarma") and household measures. When it reads every part of a text, no model call is made.
-- **Database.** 476 foods centred on Turkish cuisine: 281 typical values, 42 from USDA, 133 computed from recipes and 20 from manufacturers, with 22 household measures. Daily targets use the Mifflin–St Jeor equation in code.
+- **Database.** 477 foods centred on Turkish cuisine: 281 typical values, 42 from USDA, 134 computed from recipes and 20 from manufacturers, with 22 household measures. Daily targets use the Mifflin–St Jeor equation in code.
 - **Verifier.** Matches each model item to a database record, scores confidence, asks a second round when the model and the database disagree, and folds a dish and its listed ingredients into one item so the same food is not counted twice.
-- **Photos.** A meal can have up to three photos, and one Nemotron 3.5 Super VL call reads them together, followed by the same verifier and database lookup as text. Foods picked up piece by piece, such as skewers or slices, are counted, and their grams are the pieces times one piece. A request still open after 45 s is sent once more; in the photo queue, a second failure falls back to Nemotron 3 Nano Omni. A message that is only a meal photo is logged without a separate coach round.
+- **Photos.** A meal can have up to three photos, and one Nemotron 3.5 Super VL call reads them together, followed by the same verifier and database lookup as text. Rice or pilaf that the model itself rates at confidence 0.5 or lower is dropped, since it is usually added out of habit (Section 6.4). Foods picked up piece by piece, such as skewers or slices, are counted, and their grams are the pieces times one piece. A request still open after 45 s is sent once more; in the photo queue, a second failure falls back to Nemotron 3 Nano Omni. A message that is only a meal photo is logged without a separate coach round.
 
 ## 4. Guardrails
 
@@ -250,7 +250,7 @@ The claim figures come from the same word-based detector as the check itself, an
 
 ### 6.4 Photo analysis
 
-The photo pipeline was measured on 245 openly licensed photographs of Turkish plates from Wikimedia Commons, each run twice (490 runs per condition), with Nemotron 3.5 Super VL in every condition. A dish label and a reference calorie value were written by hand for each plate before its first run; the references are uncertain by about ±20–25 %. The final version (`v16`) has not shipped; production runs `v8`.
+The photo pipeline was measured on 245 openly licensed photographs of Turkish plates from Wikimedia Commons, each run twice (490 runs per condition), with Nemotron 3.5 Super VL in every condition. A dish label and a reference calorie value were written by hand for each plate before its first run; the references are uncertain by about ±20–25 %. The final version (`v16`) has been in production since 9 December 2026.
 
 *Table 10. Cumulative ladder: the first version rebuilt into the final one, one change per step. Differences in percentage points against the previous step, paired by plate, with 95 % bootstrap intervals. The ladder was written down before any of its results were seen; a repeat of the final version on another day moved both metrics by about 1 point.*
 
@@ -264,7 +264,7 @@ The photo pipeline was measured on 245 openly licensed photographs of Turkish pl
 | S5 | The prompt's own sentence about rice (`v16`) | +1.4 [−1.3, +4.2] | +0.5 [−1.9, +3.3] |
 | | **S0 → S5** | **−6.6 [−11.6, −1.8]** | **+7.8 [+1.9, +13.7]** |
 
-- **Three changes carry the gains.** The appearance cues (S3) name more dishes but add rice to stews out of habit; the confidence filter (S4) removes it, and on 30 stew plates collected after the final version was frozen it lowers the mean calorie error by 15.1 points [−29.0, −3.5] against the previous prompt. Naming the loop in the second question (part of S1) keeps 6.9–8.4 % of runs from ending as "photo unreadable"; the live version re-asks without naming it and fails on 5.3 % of runs, the final one on 0.6 %.
+- **Three changes carry the gains.** The appearance cues (S3) name more dishes but add rice to stews out of habit; the confidence filter (S4) removes it, and on 30 stew plates collected after the final version was frozen it lowers the mean calorie error by 15.1 points [−29.0, −3.5] against the previous prompt. Naming the loop in the second question (part of S1) keeps 6.9–8.4 % of runs from ending as "photo unreadable"; the previous production version (`v8`) re-asked without naming it and failed on 5.3 % of runs, the final one on 0.6 %.
 - **Database grounding is provenance, not accuracy.** Removing it from the final version changes the calorie error by −1.3 points [−4.0, +1.1], but with it 86.6 % of the draft's calories trace to a database record rather than to a model estimate.
 - **The model alone is a strong baseline.** Against the model with a 29-word prompt and no post-processing, the final version lowers the mean calorie error by 8.8 points [−16.0, −2.1], but does not name dishes measurably more often (+3.3 [−2.4, +9.2]), and the same 53.3 % of runs land within ±25 % of the reference. The engineering removed failure modes (loops, invented side dishes, rows that cannot be checked) more than it raised typical accuracy.
 - **Cues are written as "looks like → is".** A prompt that said "X is not karnıyarık" made the model write karnıyarık on 10 plates; a unit test now rejects negative dish cues.
@@ -277,11 +277,11 @@ The photo pipeline was measured on 245 openly licensed photographs of Turkish pl
 
 | Part | Size |
 |---|---|
-| Code | 12,600 lines of Python in 41 modules; the largest are the tools (2,100 lines), the verifier (1,140) and the provider client (960) |
-| Prompts | 66 versioned files, all kept so a logged answer can be traced to its prompt; the current tool guide is 17,600 characters, the system prompt 2,400 and the persona 5,500 |
+| Code | 12,700 lines of Python in 41 modules; the largest are the tools (2,100 lines), the verifier (1,170) and the provider client (960) |
+| Prompts | 70 versioned files, all kept so a logged answer can be traced to its prompt; the current tool guide is 17,600 characters, the system prompt 2,400 and the persona 5,500 |
 | Tools | 28 enabled for the model |
 | Cost of a message | About 12,500 input tokens per model call and 1.8 calls per message |
-| Offline tests | 445 tests in 28 files, with a mocked provider |
+| Offline tests | 458 tests in 29 files, with a mocked provider |
 
 ### 7.2 What users ask
 
@@ -340,4 +340,3 @@ A later release lets a write tool carry the reply text in a `say` field, so a tu
 - **Approximate references.** Reference calories for meal texts and photos are set by hand from typical composition values; differences of a few points are within their uncertainty, and only the larger paired effects should be read as real.
 - **Word-based checks.** Several guardrails match words, so phrasing they do not cover can pass; the prompt-injection boundaries have not been tested with adversarial inputs.
 - **One provider on a free tier.** All results are for NVIDIA-hosted Nemotron models; latency varies from day to day and is not compared across days.
-- **Not yet shipped.** The photo improvements of Section 6.4 are measured but not in production.

@@ -64,7 +64,7 @@ Open **[yemek-takibi.duckdns.org](https://yemek-takibi.duckdns.org)** in any bro
 
 |                     | |
 |:--------------------| :-- |
-| **Turkish**         | 476 foods centred on Turkish cooking, 133 of them calculated from their recipes: from mercimek çorbası and karnıyarık to regional dishes such as keşkek, kuymak and perde pilavı. Amounts are understood in 22 household measures, from a tea glass to a matchbox-sized piece of cheese. |
+| **Turkish**         | 477 foods centred on Turkish cooking, 134 of them calculated from their recipes: from mercimek çorbası and karnıyarık to regional dishes such as keşkek, kuymak and perde pilavı. Amounts are understood in 22 household measures, from a tea glass to a matchbox-sized piece of cheese. |
 | **Agentic**         | The coach does what you ask instead of telling you where to tap, with the same checks as the app's own forms. See [what it can do](#agentic-ai-coach). |
 | **Engineered**      | The AI reads your words; the calories come from the food database. On 40 Turkish meal descriptions kept out of development, this cut the typical calorie error from 13 % with the AI alone to 5 %. |
 | **Measured**        | AI changes are measured, including on data kept apart from development. A study on 245 real photos of Turkish plates rebuilt the photo reader one change at a time and found which three changes carry its gains. See the [photo study](PHOTO_EVALUATION.md). |

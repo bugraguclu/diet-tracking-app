@@ -41,7 +41,7 @@ TASKS = {task.name: task for task in [
     Task('legacy_profile', 'legacy_profile.v1', 'legacy_profile.v1', 'chat', 1500),
     Task('legacy_measurement_text', 'legacy_measurement.v1', 'legacy_measurement.v1', 'chat', 600),
     Task('legacy_measurement_photo', 'legacy_measurement.v1', 'legacy_measurement.v1', 'vision', 2000),
-    Task('meal_photo', 'meal_photo.v8', 'meal_photo.v2', 'vision', 3500),
+    Task('meal_photo', 'meal_photo.v16', 'meal_photo.v2', 'vision', 3500),
     Task('meal_text', 'meal_text.v6', 'meal_text.v3', 'chat', 5000),
     Task('goal_plan', 'goal_plan.v3', 'goal.v2', 'chat', 1200),
     Task('profile_fill', 'profile_fill.v4', 'profile_fill.v3', 'chat', 1500),

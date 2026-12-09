@@ -17,7 +17,7 @@ from . import checks, client, confidence, context as user_context, log as ai_log
 from .log import recorded
 from .meal_choices import merge_reference_choices, reference_choices
 from .meal_review import has_english, identity_problems, language_problems, reviewed_title
-from .verify import database_option, own_foods, looping, meal_title, summary as verification_summary, verify_foods
+from .verify import database_option, distinct, own_foods, looping, meal_title, summary as verification_summary, verify_foods
 
 PROFILE_FIELDS = ['height', 'weight', 'age', 'sex', 'activity', 'goal', 'target_weight', 'goal_pace', 'protein_per_kg', 'weekly_activity_days', 'health_profile']
 HABIT_KINDS = ('custom', 'logging', 'protein', 'energy', 'fiber')
@@ -59,16 +59,62 @@ def retry_with(task_name, content, previous, context=None):
                                        context=context, history=history)[0]
 
 
+# A sliced pide or a plate of skewers came back as one row per slice until the list was full (2026-12-03 bench,
+# real photos): asked the same question again, the model wrote the same loop. Told what went wrong, it writes the
+# pieces as one row with their count.
+LOOP_PROBLEM = ('Aynı yiyeceği satır satır tekrar yazdın. Her yiyeceği yalnız bir kez yaz: aynı yiyeceğin dilimleri '
+                've parçaları tek satırdır, parça sayısı amount_text\'te, toplam gram grams\'tadır.')
+
+
 def photo_answer(content):
     """The vision model's reading of meal photos. It sometimes repeats one name until the list is full
-    (sixteen "Kavrulmuş haşlanmış …", nineteen "Koyu mavi"); such an answer is asked for once more, and a
-    second loop means the photo could not be read."""
+    (sixteen "Kavrulmuş haşlanmış …", nineteen "Koyu mavi", a row per pide slice); such an answer is asked for
+    once more with the loop pointed out (its rows shown once each), and a second loop means the photo could not
+    be read."""
     parsed, meta = client.run('meal_photo', content)
     if looping(parsed.get('foods') or []):
-        parsed, meta = client.run('meal_photo', content)
+        parsed = retry_with('meal_photo', content, {**parsed, 'foods': distinct(parsed['foods'])})([LOOP_PROBLEM])
         if looping(parsed.get('foods') or []):
             raise APIError('Bu fotoğraftan öğün okunamadı. Yeniden dene ya da elle ekle.', 422, 'image_unclear')
     return parsed, meta
+
+
+# Rows the model writes to fill the list: "null", "Boş", or a food with no amount ("Şerbet" 0 g, 0 kcal).
+PLACEHOLDER_NAMES = frozenset({'', 'null', 'none', 'bos', 'yok', '-'})
+
+
+def amount(value):
+    try:
+        return float(value)
+    except (TypeError, ValueError):
+        return 0
+
+
+def placeholder(food):
+    name = normalized_name(str(food.get('name') or '')).strip()
+    empty = (food.get('grams') is not None and amount(food['grams']) <= 0 and amount(food.get('calories')) <= 0
+             and not str(food.get('amount_text') or '').strip())
+    return name in PLACEHOLDER_NAMES or empty
+
+
+def without_placeholders(parsed):
+    foods = parsed.get('foods') or []
+    kept = [food for food in foods if not placeholder(food)]
+    return parsed if len(kept) == len(foods) else {**parsed, 'foods': kept}
+
+
+# A rice side the photo model adds out of habit (türlü, karnıyarık, menemen "ve pilav") comes with the model's lowest
+# confidence; rice it actually sees on the plate comes with more (real Turkish plates: 77 % of invented rice rows at
+# ≤ 0.5, 4 % of seen ones).
+HABIT_RICE = re.compile(r'^(sade |tereyagli |bulgur )?(pilav|pirinc)\b')
+UNSURE = .5
+
+
+def without_unsure_rice(parsed):
+    foods = parsed.get('foods') or []
+    kept = [food for food in foods if not (HABIT_RICE.match(normalized_name(str(food.get('name') or '')))
+                                           and amount(food.get('confidence') if food.get('confidence') is not None else 1) <= UNSURE)]
+    return parsed if len(kept) == len(foods) or not kept else {**parsed, 'foods': kept}
 
 
 def meal_draft(parsed, user, description='', task_name='meal_text', retry=None, used=None, add_missing=True, usual=None):
@@ -79,16 +125,18 @@ def meal_draft(parsed, user, description='', task_name='meal_text', retry=None, 
     given, receives the answer the draft was built from, the second one after a retry. `usual` is
     the amount the user usually has of a food (verify.text_references).
     """
+    photo = task_name == 'meal_photo'
+    clean = (lambda answer: without_unsure_rice(without_placeholders(answer))) if photo else without_placeholders
+    parsed = clean(parsed)
     if parsed.get('status') != 'ok' or not parsed.get('foods'):
         return None
-    photo = task_name == 'meal_photo'
     items, check = verify_foods(parsed['foods'], user, description, photo=photo, final=retry is None, add_missing=add_missing,
                                 usual=usual)
     identities = identity_problems(parsed, check_title=False) + identity_problems({**parsed, 'foods': items})
     # Check food identity before feeding back another food's database nutrients.
     problems = identities + language_problems(parsed) + ([] if identities else check['retry'])
     if retry is not None and problems:
-        again = retry(problems)
+        again = clean(retry(problems))
         if again.get('status') != 'ok' or not again.get('foods'):
             raise APIError('Besin türünü doğrulayamadım. Daha net bir fotoğraf ekle veya yemeğin içindekileri yaz.',
                            422, 'image_unclear' if photo else 'ai_invalid')
@@ -123,6 +171,43 @@ def meal_draft(parsed, user, description='', task_name='meal_text', retry=None, 
     return values
 
 
+# A glass of white drink beside a kebab, a stew, a soup or a pide is ayran on a Turkish table; the vision model
+# calls every white drink milk (2026-10-20 and 2026-12-03 benches, real photos: menemen, İskender, künefe). Milk
+# stays milk at breakfast (cheese, olives, jam, tea or coffee on the table) and on its own.
+SAVORY = frozenset({'dish', 'fastfood', 'soup', 'meat', 'poultry', 'fish'})
+BREAKFAST = frozenset({'cheese', 'egg'})
+BREAKFAST_WORDS = re.compile(r'\b(?:zeytin|recel|bal|kahvalti|cay|kahve|gevrek|musli|yulaf)')
+PLAIN_MILK = re.compile(r'^(?:(?:tam|az|yarim) yagli |inek )?sut(?:u)?$')
+# Savory names the database does not hold as written ("Kıyma sote", "Kızarmış dana et parçaları").
+SAVORY_WORDS = re.compile(r'\b(?:sote|kebap|kebab|kofte|doner|kavurma|pilav|kizar\w*|izgara|tava|eti)\b')
+
+
+def white_drink_is_ayran(parsed):
+    """The photo answer with a glass of "Süt" read as ayran beside a savory Turkish main (SAVORY)."""
+    from ..quick_entry import named_food
+    foods = parsed.get('foods') or []
+    milk = [food for food in foods if PLAIN_MILK.match(normalized_name(food.get('name') or '').strip())]
+    if not milk:
+        return parsed
+    others = [food for food in foods if food not in milk]
+    kinds = {(named_food(food.get('name')) or {}).get('category') for food in others}
+    words = ' '.join(normalized_name(food.get('name') or '') for food in others)
+    if not (kinds & SAVORY or SAVORY_WORDS.search(words)) or kinds & BREAKFAST or BREAKFAST_WORDS.search(words):
+        return parsed
+    per = catalog_food('ayran')['per_100g']
+
+    def ayran(food):
+        grams = float(food.get('grams') or 0)
+        return {**food, 'name': 'Ayran', 'match_name': 'Ayran', 'protein_origin': 'animal',
+                **{key: round(per[key] * grams / 100, 1) for key in ('calories', 'protein', 'carbs', 'fat')}}
+    return {**parsed, 'foods': [ayran(food) if food in milk else food for food in foods]}
+
+
+def catalog_food(key):
+    from ..food_catalog import catalog
+    return catalog()[key]
+
+
 def photo_draft(content, description='', user=None):
     """(draft or None, parsed answer, meta) for photo message parts, reviewing
     repeated names (photo_answer), food contradictions and language drift.
@@ -131,6 +216,7 @@ def photo_draft(content, description='', user=None):
     Contradictory food identities or English labels get one review with the same photos.
     """
     parsed, meta = photo_answer(content)
+    parsed = white_drink_is_ayran(parsed)
     problems = identity_problems(parsed) + language_problems(parsed)
     retry = retry_with('meal_photo', content, parsed) if problems else None
     used = {}

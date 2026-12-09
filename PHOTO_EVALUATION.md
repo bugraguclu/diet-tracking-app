@@ -2,7 +2,7 @@
 
 **Diet Tracking App photo study** · Buğra Güçlü · December 2026
 
-The app is described in [README.md](README.md) and its coach agent in the [technical report](TECHNICAL.md). The final version measured here (`v16`) has not shipped yet; production runs the live version (`v8`).
+The app is described in [README.md](README.md) and its coach agent in the [technical report](TECHNICAL.md). The final version measured here (`v16`) has been in production since 9 December 2026. "Live" in the tables is the version that was in production during the study (`v8`).
 
 [Abstract](#abstract) · [1. System](#1-system) · [2. Setup](#2-evaluation-setup) · [3. Results](#3-results) · [4. Cumulative ladder](#4-what-each-change-added-a-cumulative-ladder) · [5. Limitations](#5-limitations) · [6. Reproduction](#6-reproduction)
 
@@ -38,7 +38,7 @@ Most of the engineering effort therefore went into removing failure modes, not i
 
 ## 1. System
 
-A photo is sent to the vision model with a versioned Turkish instruction prompt (`meal_photo.vNN.md`; the versions up to the live `v8` are in [agent/assist/prompts](agent/assist/prompts)). The model returns JSON: one row per food, with name, grams, a household measure, nutrients and a 0–1 confidence.
+A photo is sent to the vision model with a versioned Turkish instruction prompt (`meal_photo.vNN.md`; every shipped version, `v16` included, is in [agent/assist/prompts](agent/assist/prompts)). The model returns JSON: one row per food, with name, grams, a household measure, nutrients and a 0–1 confidence.
 
 The application then turns that answer into a draft ([`tasks.photo_draft`](agent/assist/tasks.py) → `tasks.meal_draft` → [`verify.verify_foods`](agent/assist/verify.py)):
 
@@ -88,9 +88,9 @@ The reference calories are rough. We treat them as ±20–25 % uncertain.
 | **Model alone** | 29-word task statement (`v0`) | none: the model's first schema-valid answer | baseline |
 | Short prompt + pipeline | `v0` | current pipeline (v15 code) | isolates the pipeline |
 | **First version** | `v1` (444 words) | code at 2026-10-13 (`dcb283c7`) | the model's reasoning mode disabled (see §5) |
-| **Live** | `v8` (652 words) | code of release 2026-11-25 | in production |
+| **Live** | `v8` (652 words) | code of release 2026-11-25 | in production until 2026-12-09 |
 | **v15** | `v15` (1,275 words) | v15 code | error-driven revision |
-| **v16** | `v16` (1,300 words) | v15 code + rice-confidence filter | final |
+| **v16** | `v16` (1,300 words) | v15 code + rice-confidence filter | final; in production since 2026-12-09 |
 | Ladder S1 | `v1` | current code (v16 pipeline, rice filter off by replay) | §4 |
 | Ladder S2 | `v8` | current code (rice filter off by replay) | §4 |
 

@@ -88,6 +88,14 @@ def own_reading(food, extra=()):
         found, head_words = named_reading(head, extra)
         if found and describes(tail, found):
             named, words = found, head_words
+    # "Domates dilimi", "Kaşar peyniri dilimleri", "Sucuk parçası": a photo names the cut it sees, and the food is the
+    # name before the cut word. A name that is a food as a whole ("Havuç dilimi", the baklava) stays that food unless
+    # the model's values are those of the food before the cut word (carrot slices on a breakfast plate).
+    head, _, last = shown.rpartition(' ')
+    if head and last in PIECE_WORDS:
+        cut, cut_words = named_reading(head, extra)
+        if cut and (not named or cut['key'] != named['key'] and values_fit(food, cut) > values_fit(food, named)):
+            named, words = cut, cut_words
     reads_as = {found['key']: found for found in (named, named_reading(food.get('match_name'), extra)[0]) if found}
     return (words if named else shown), named, reads_as
 
@@ -96,6 +104,10 @@ def own_reading(food, extra=()):
 # ("kızarmış", "kavrulmuş") changes the record and is not here.
 PLAIN_FORM = frozenset('dilim dilimi dilimlenmis dograma dogranmis kup kesilmis rendelenmis parca parcalar sade taze cig '
                        'pismis haslanmis haslama izgara firinda firin buharda sos sosu servis'.split())
+
+
+# A cut or piece named after a food: "domates dilimi", "sucuk dilimleri", "peynir küpü", "ekmek parçası".
+PIECE_WORDS = frozenset('dilim dilimi dilimleri parca parcasi parcalari kup kupu kupleri tane tanesi taneleri'.split())
 
 
 def describes(tail, food):
@@ -183,6 +195,16 @@ def name_score(queries, food):
         terms = (re.sub(r'\s+', ' ', re.sub(r'[^\w\s]', ' ', term)).strip() for term in food['search_terms'])
         best = max(best, max((_term_score(q, words, term) for term in terms), default=0))
     return min(1.0, best / 100)
+
+
+def values_fit(food, candidate):
+    """How well the model's values for its grams agree with the candidate's (nutrient_agreement), 0 without values."""
+    try:
+        grams = float(food['grams'])
+        ai = {key: float(food[key]) for key in ('calories', 'protein', 'carbs', 'fat')}
+    except (KeyError, TypeError, ValueError):
+        return 0
+    return nutrient_agreement(ai, database_values(candidate, grams))
 
 
 def database_values(food, grams):
@@ -537,6 +559,9 @@ def check(food, extra=(), reference=None, photo=False, final=True, asked=False):
     # model weighed differently from our database is not replaced: the row is marked for the user.
     amount_off = ref is not None and not dry and amount['level'] != 'ok' and (not photo or ref['source'] == 'text')
     written = amount_off and ref['source'] == 'text' and ref.get('unit') in ('g', 'ml')
+    # A photo's grams stay, but not against the model's own count: "1 adet" lahmacun is not 400 g when one is 140 g.
+    counted = (photo and not dry and ref is not None and ref['source'] == 'measure' and ref.get('unit') == 'adet'
+               and ref['grams'] > 0 and not MEASURE_FIT[0] <= grams / ref['grams'] <= MEASURE_FIT[1])
     # Values that disagree with the database at the model's own grams (the amount aside). A failed nutrient check
     # counts on its own: a sure name and the model's own confidence must not keep 100 g values written for 150 g.
     values_off = candidate is not None and (agree < NUTRIENTS_MATCH or
@@ -553,9 +578,9 @@ def check(food, extra=(), reference=None, photo=False, final=True, asked=False):
         amount_off and not assumed_near and f'{food.get("name")}: {amount["message"]}') if message]
     if retry:
         values_off = written = False  # the model gets one more try before the database is used
-    decision = ('database' if candidate and (values_off or written) else
+    decision = ('database' if candidate and (values_off or written or counted) else
                 'ai_checked' if candidate else 'ai_unverified')
-    used_grams = ref['grams'] if written or (dry and decision == 'database') else grams
+    used_grams = ref['grams'] if written or counted or (dry and decision == 'database') else grams
     # A fallback that would multiply the energy ("2 yumurtalı omlet" read as two omelettes) is not trusted
     # either: the AI values stay and the row is marked for the user to check.
     blown_up = False
@@ -568,10 +593,11 @@ def check(food, extra=(), reference=None, photo=False, final=True, asked=False):
         record['fallbacks'] = [trust.fallback('calories', 'Besin değerleri', round(ai['calories'], 1),
                                               round(database_values(candidate, used_grams)['calories'], 1), 'database')]
         if used_grams != grams:
-            record['fallbacks'].insert(0, trust.fallback('grams', 'Miktar', round(grams, 1), round(used_grams, 1), 'text'))
+            record['fallbacks'].insert(0, trust.fallback('grams', 'Miktar', round(grams, 1), round(used_grams, 1), 'measure' if counted else 'text'))
     warning = None
     if decision == 'database':
         warning = (f'{amount["message"]} Yazdığın miktar kullanıldı.' if written and not values_off else
+                   f'{amount["message"]} Adet sayısı kullanıldı; miktarı kontrol et.' if counted and not values_off else
                    f'AI {round(ai["calories"])} kcal tahmin etti; {"yeniden denemede de " if asked else ""}veritabanındaki “{candidate["name"]}” ile '
                    f'uyuşmadı, veritabanı değeri kullanıldı. Miktarı kontrol et.')
     elif decision == 'ai_unverified':

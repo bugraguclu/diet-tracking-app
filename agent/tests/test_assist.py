@@ -411,10 +411,10 @@ class EndpointTests(TestCase):
         self.assertEqual(job.status, 'needs_review', job.error)
         sent = post.call_args.kwargs['json']
         self.assertEqual(sent['model'], 'test-vision')
-        self.assertIn(registry.prompt('meal_photo.v8'), sent['messages'][0]['content'])
+        self.assertIn(registry.prompt('meal_photo.v16'), sent['messages'][0]['content'])
         self.assertTrue(sent['messages'][1]['content'][1]['image_url']['url'].startswith('data:image/jpeg;base64,'))
         self.assertEqual(job.result['foods'][0]['ai_check']['decision'], 'ai_checked')
-        self.assertEqual(job.result['_versions']['prompt'], 'meal_photo.v8+meal_photo.v2+system.v1')
+        self.assertEqual(job.result['_versions']['prompt'], 'meal_photo.v16+meal_photo.v2+system.v1')
         confirmed = self.client.post(f'/api/analysis/{job.id}/confirm/', json.dumps(job.result), content_type='application/json')
         self.assertEqual(confirmed.status_code, 200, confirmed.content)
 
@@ -429,6 +429,10 @@ class EndpointTests(TestCase):
         self.assertEqual(job.status, 'needs_review', job.error)
         self.assertEqual(post.call_count, 2)
         self.assertEqual([f['name'] for f in job.result['foods']], ['Ayran'])
+        # The second request says what went wrong and shows the looped answer with each row once.
+        second = post.call_args_list[1].kwargs['json']['messages']
+        self.assertIn('Aynı yiyeceği satır satır tekrar yazdın', json.dumps(second[-1]['content'], ensure_ascii=False))
+        self.assertEqual(len(json.loads(second[-2]['content'])['foods']), 1)
         again = AnalysisJob.objects.create(user=self.user, photo=Photo.objects.create(user=self.user, file=ContentFile(photo_bytes(), name='n.jpg')))
         with self.provider(loop, loop) as post:
             process_one()

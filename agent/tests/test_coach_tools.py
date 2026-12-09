@@ -535,7 +535,8 @@ class CoachToolTests(TestCase):
         self.assertEqual(result['target_weight'], 79)
         # Until summer sets the pace that gets there by June, not the usual one.
         from tracker.goal_plan import pace_for
-        weeks = tools.weeks_until({'deadline': str(next_june(self.today))}, self.today)
+        # The plan counts the days to the date (goal_plan.build_plan), not whole weeks.
+        weeks = (next_june(self.today) - self.today).days / 7
         self.assertEqual(result['weekly_pace_kg'], pace_for(5, weeks, 'lose'))
         self.assertTrue(.1 <= result['weekly_pace_kg'] < .5)
         self.assertEqual([a['status'] for a in answer['actions']], ['applied'])

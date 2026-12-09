@@ -1,6 +1,6 @@
 # The coach agent
 
-This folder is the source of Diet Tracking App's AI coach, exactly as it runs in production (release of 8 December 2026). It is open source under the [MIT License](LICENSE).
+This folder is the source of Diet Tracking App's AI coach, exactly as it runs in production (release of 9 December 2026). It is open source under the [MIT License](LICENSE).
 
 The agent is a Django package from a larger app. It imports the app's models and services (`..models`, `..services`, `..food_catalog`, `..quick_entry` and a few more), which are not published, so this folder is for reading, reuse and review rather than for running on its own. How it is designed and measured is in the [technical report](../TECHNICAL.md).
 
@@ -26,7 +26,7 @@ The agent is a Django package from a larger app. It imports the app's models and
 | [`assist/prompts/`](assist/prompts) | Every prompt version, kept so logged answers can be traced to the prompt that produced them. [`assist/registry.py`](assist/registry.py) names the version each task uses. |
 | [`assist/schemas/`](assist/schemas) | JSON schemas for structured model output. |
 | [`assist/evals/`](assist/evals) | A synthetic, hand-labelled regression set. The set built from users' corrected meals is left out. |
-| [`tests/`](tests) | The agent's offline tests: 28 files with a mocked provider, so no request leaves the machine. |
+| [`tests/`](tests) | The agent's offline tests: 29 files with a mocked provider, so no request leaves the machine. |
 | [`acceptance/`](acceptance) | Contract tests with controlled provider failures, and the live-model suite reported in the technical report. |
 | [`commands/`](commands) | Django management commands for evaluation, quality replay and the AI request report. |
 
