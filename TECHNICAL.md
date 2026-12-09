@@ -336,7 +336,4 @@ A later release lets a write tool carry the reply text in a `say` field, so a tu
 
 ## 9. Limitations
 
-- **Small samples.** The production figures come from 4 accounts; the evaluation uses synthetic users, and the live-model suite's scenarios were written during development, so it measures known kinds of request.
-- **Approximate references.** Reference calories for meal texts and photos are set by hand from typical composition values; differences of a few points are within their uncertainty, and only the larger paired effects should be read as real.
-- **Word-based checks.** Several guardrails match words, so phrasing they do not cover can pass; the prompt-injection boundaries have not been tested with adversarial inputs.
 - **One provider on a free tier.** All results are for NVIDIA-hosted Nemotron models; latency varies from day to day and is not compared across days.
